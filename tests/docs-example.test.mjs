@@ -117,7 +117,7 @@ test('香蕉示例使用原生端点和正确的参考图编码', () => {
   assert.equal(Buffer.from(data.data,'base64').toString(),'reference-bytes');
 });
 
-for (const model of ['nano-banana-2','nano-banana-2.1','nano-banana-pro']) {
+for (const model of ['nano-banana-2','nano-banana-2.1','nano-banana-pro','nano-banana-3']) {
   test('香蕉完整示例按型号选择端点：'+model,()=>{
     const result=execute('banana','success',false,0,model);
     assert.equal(result.status,0,result.output);

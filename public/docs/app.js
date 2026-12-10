@@ -1,5 +1,5 @@
-import { pages, navigation } from "./content.js?v=20261110-minimax-h3";
-import { pageMarkdown, renderPage, renderNavigation, resolveRoute } from "./document.js?v=20261110-minimax-h3";
+import { pages, navigation } from "./content.js?v=20261210-banana3";
+import { pageMarkdown, renderPage, renderNavigation, resolveRoute } from "./document.js?v=20261210-banana3";
 
 const content = document.querySelector("#docs-content");
 const nav = document.querySelector("#docs-nav");

@@ -13,8 +13,8 @@ test("图片与视频文档页面完整且编号唯一", () => {
 });
 
 test("公开模型包含最新香蕉型号且移除下架名称", () => {
-  assert.equal(mediaModels.length, 34);
-  for (const name of ["gpt-image-2.5-flare-满血", "sd2.0-720p", "nano-banana-pro", "nano-banana-2.1", "seedream-5-pro", "wan-3.0", "wan3.0-nsfw"]) {
+  assert.equal(mediaModels.length, 35);
+  for (const name of ["gpt-image-2.5-flare-满血", "sd2.0-720p", "nano-banana-pro", "nano-banana-2.1", "nano-banana-3", "seedream-5-pro", "wan-3.0", "wan3.0-nsfw"]) {
     assert.ok(mediaModels.some((model) => model.name === name), name);
   }
   assert.ok(!mediaModels.some(model => model.name === 'sd5p'));
@@ -109,6 +109,13 @@ test('香蕉型号、14种比例和512专属档位不套用GPT像素限制',asyn
   assert.ok(models.get('nano-banana-2')[1].includes('512'));
   assert.ok(!models.get('nano-banana-2.1')[1].includes('512'));
   assert.equal(models.get('nano-banana-pro')[2],'10种');
+  assert.equal(models.get('nano-banana-3')[1],'1K、2K、4K、8K');
+  assert.equal(models.get('nano-banana-3')[2],'14种');
+  const {BANANA3_SIZE_ROWS}=await import('../public/docs/image-model-details.js');
+  assert.equal(BANANA3_SIZE_ROWS.length,14);
+  assert.deepEqual(BANANA3_SIZE_ROWS.find(row=>row[0]==='1:1'),['1:1','1024x1024','2048x2048','4096x4096','8192x8192']);
+  assert.deepEqual(BANANA3_SIZE_ROWS.find(row=>row[0]==='8:1'),['8:1','2816x352','5632x704','11264x1408','22528x2816']);
+  assert.deepEqual(BANANA3_SIZE_ROWS.find(row=>row[0]==='21:9'),['21:9','1493x640','3061x1312','6122x2624','12244x5248']);
   const square=BANANA_SIZE_ROWS.find(row=>row[0]==='1:1');
   assert.deepEqual(square.slice(1),['512x512','1024x1024','2048x2048','4096x4096']);
   assert.equal(BANANA_SIZE_ROWS.find(row=>row[0]==='8:1')[4],'12288x1536');
@@ -138,6 +145,12 @@ test('香蕉型号、14种比例和512专属档位不套用GPT像素限制',asyn
   }
   assert.ok(urlRequests.some(request=>request.value.includes('/nano-banana-pro:generateContent')&&request.value.includes('编辑第一张图')));
   assert.ok(pageMarkdown(page).includes('contents[].parts[].fileData.fileUri'));
+  const banana3=page.blocks.find(block=>block.lang==='bash'&&block.value.includes('/nano-banana-3:generateContent'));
+  const body3=JSON.parse(banana3.value.match(/--data\s+'([\s\S]*?)'/)[1]);
+  assert.equal(body3.generationConfig.imageConfig.background,'transparent');
+  assert.equal(body3.generationConfig.imageConfig.imageSize,'2K');
+  assert.ok(pageMarkdown(page).includes('gemini-nano-banana-3'));
+  assert.ok(pageMarkdown(page).includes('SVG_LAYERING'));
 });
 
 test('Seedream提供具体1K/2K尺寸且未混入4K、背景或遮罩控制',()=>{

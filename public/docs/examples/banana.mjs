@@ -8,9 +8,9 @@ const ORIGIN = 'https://api.zzlye.xyz';
 const key = process.env.WENYUN_API_KEY;
 if (!key) throw new Error('请设置 WENYUN_API_KEY');
 const headers = { Authorization: 'Bearer ' + key };
-// 可切换三款公开型号；恢复已有任务时不重新生成。
+// 可切换四款公开型号；恢复已有任务时不重新生成。
 const model = process.env.WENYUN_IMAGE_MODEL || 'nano-banana-2';
-if (!['nano-banana-2', 'nano-banana-2.1', 'nano-banana-pro'].includes(model)) {
+if (!['nano-banana-2', 'nano-banana-2.1', 'nano-banana-pro', 'nano-banana-3'].includes(model)) {
   throw new Error('请填写文档中的完整香蕉模型名称');
 }
 
