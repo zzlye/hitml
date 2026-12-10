@@ -32,11 +32,11 @@ export const BANANA3_SIZE_ROWS = [
   ['21:9', '1493x640', '3061x1312', '6122x2624', '12244x5248']
 ];
 export const BANANA_MODEL_BLOCKS = [
-  table(['平台模型名', 'Google官方模型代码', '输出档位', '比例数量', '参考图上限', '型号能力'], [
-    ['`nano-banana-2`', '`gemini-3.1-flash-image`', '512、1K、2K、4K', '14种', '最多14张', '高效率图片生成与编辑'],
-    ['`nano-banana-2.1`', '`gemini-nano-banana-2.1`', '1K、2K、4K', '14种', '最多14张', '高效率生成与对话式编辑'],
-    ['`nano-banana-pro`', '`gemini-3-pro-image`', '1K、2K、4K', '10种', '最多14张', '复杂指令与高保真文字'],
-    ['`nano-banana-3`', '`gemini-nano-banana-3`', '1K、2K、4K、8K', '14种', '最多14张', '原生透明、分层、物体分割与8K']
+  table(['模型名称', '输出档位', '比例数量', '参考图上限', '型号能力'], [
+    ['`nano-banana-2`', '512、1K、2K、4K', '14种', '最多14张', '高效率图片生成与编辑'],
+    ['`nano-banana-2.1`', '1K、2K、4K', '14种', '最多14张', '高效率生成与对话式编辑'],
+    ['`nano-banana-pro`', '1K、2K、4K', '10种', '最多14张', '复杂指令与高保真文字'],
+    ['`nano-banana-3`', '1K、2K、4K、8K', '14种', '最多14张', '原生透明、分层、物体分割与8K']
   ]),
   table(['模型', '文生图 / 图生图接口'], BANANA_MODELS.map(([model]) => [model, `POST /v1beta/models/${model}:generateContent`])),
   note('四款型号使用Gemini原生generateContent协议，model写在URL路径中，使用平台模型名，不在JSON顶层添加model。Google官方模型代码与本站模型别名对应关系见上表。文生图和图生图只相差parts中是否包含参考图。')

@@ -13,8 +13,8 @@ test("图片与视频文档页面完整且编号唯一", () => {
 });
 
 test("公开模型包含最新香蕉型号且移除下架名称", () => {
-  assert.equal(mediaModels.length, 35);
-  for (const name of ["gpt-image-2.5-flare-满血", "sd2.0-720p", "nano-banana-pro", "nano-banana-2.1", "nano-banana-3", "seedream-5-pro", "wan-3.0", "wan3.0-nsfw"]) {
+  assert.equal(mediaModels.length, 36);
+  for (const name of ["gpt-image-2.5-flare-满血", "sd2.0-720p", "nano-banana-pro", "nano-banana-2.1", "nano-banana-3", "seedream-5-pro", "wan-3.0", "wan3.0-nsfw", "taco-2.0-replace"]) {
     assert.ok(mediaModels.some((model) => model.name === name), name);
   }
   assert.ok(!mediaModels.some(model => model.name === 'sd5p'));
@@ -111,6 +111,9 @@ test('香蕉型号、14种比例和512专属档位不套用GPT像素限制',asyn
   assert.equal(models.get('nano-banana-pro')[2],'10种');
   assert.equal(models.get('nano-banana-3')[1],'1K、2K、4K、8K');
   assert.equal(models.get('nano-banana-3')[2],'14种');
+  const bananaModelTable=pages.find(p=>p.id==='banana').blocks.find(block=>block.type==='table'&&block.headers.includes('型号能力'));
+  assert.deepEqual(bananaModelTable.headers,['模型名称','输出档位','比例数量','参考图上限','型号能力']);
+  assert.ok(!bananaModelTable.headers.includes('Google官方模型代码'));
   const {BANANA3_SIZE_ROWS}=await import('../public/docs/image-model-details.js');
   assert.equal(BANANA3_SIZE_ROWS.length,14);
   assert.deepEqual(BANANA3_SIZE_ROWS.find(row=>row[0]==='1:1'),['1:1','1024x1024','2048x2048','4096x4096','8192x8192']);
@@ -300,18 +303,19 @@ test('Wan页同时包含Videos与网关可恢复示例',()=>{
   assert.ok(!pageMarkdown(page).includes('“任务与下载”章节'));
 });
 
-test('Wan仅保留两款固定720p型号，素材上限与所有示例一致',()=>{
+test('视频分组保留Wan两款型号并加入TACO Replace，各自规格和示例一致',()=>{
   const page=pages.find(p=>p.id==='video');
   const table=page.blocks.find(b=>b.type==='table'&&b.headers[0]==='模型名称');
-  const models=['wan-3.0','wan3.0-nsfw'];
-  assert.equal(table.rows.length,2);
+  const models=['wan-3.0','wan3.0-nsfw','taco-2.0-replace'];
+  assert.equal(table.rows.length,3);
   assert.deepEqual(table.rows.map(row=>row[0]),models.map(model=>'`'+model+'`'));
   assert.deepEqual(mediaModels.filter(model=>model.page==='video').map(model=>model.name),models);
-  for(const row of table.rows){
+  for(const row of table.rows.slice(0,2)){
     assert.deepEqual(row.slice(3),['最多10张','最多5条','最多5条']);
     assert.equal(row[1],'视频生成');
     assert.ok(row[2].includes('固定`720p`'));
   }
+  assert.deepEqual(table.rows[2],['`taco-2.0-replace`','视频替换','固定`1080p`','最多10张','最多10条','最多10条']);
   const requests=[];
   for(const b of page.blocks.filter(b=>b.type==='code')){
     if(b.lang==='json')requests.push(JSON.parse(b.value));
@@ -320,23 +324,33 @@ test('Wan仅保留两款固定720p型号，素材上限与所有示例一致',()
   const submissions=requests.filter(body=>body.prompt);
   for(const body of submissions){
     assert.ok(models.includes(body.model));
-    assert.ok(Number.isInteger(body.duration)&&body.duration>=2&&body.duration<=30);
-    if(body.resolution)assert.equal(body.resolution,'720p');
-    for(const [key,max] of [['images',10],['videos',5],['audios',5]]){
-      assert.ok((body[key]||[]).length<=max);
+    if(body.model==='taco-2.0-replace'){
+      assert.ok(Number.isInteger(body.duration)&&body.duration>=5&&body.duration<=60);
+      assert.equal(body.resolution,'1080p');
+      assert.ok(body.videos?.length);
+      for(const key of ['images','videos','audios'])assert.ok((body[key]||[]).length<=10);
+    } else {
+      assert.ok(Number.isInteger(body.duration)&&body.duration>=2&&body.duration<=30);
+      if(body.resolution)assert.equal(body.resolution,'720p');
+      assert.ok((body.images||[]).length<=10);
+      assert.ok((body.videos||[]).length<=5);
+      assert.ok((body.audios||[]).length<=5);
+    }
+    for(const key of ['images','videos','audios']){
       for(const url of body[key]||[])assert.ok(url.startsWith('https://'));
     }
     for(const key of ['seconds','input_reference','image_urls','video_urls','audio_urls'])assert.ok(!(key in body));
     if(body.last_frame_url)assert.ok(body.first_frame_url);
   }
   assert.ok(submissions.some(b=>b.model==='wan-3.0'&&b.duration===30&&b.images?.length===2));
+  assert.ok(submissions.some(b=>b.model==='taco-2.0-replace'&&b.duration===10&&b.resolution==='1080p'));
   assert.ok(submissions.some(b=>b.videos?.length&&b.audios?.length&&b.images?.length));
   assert.ok(submissions.some(b=>b.first_frame_url&&b.last_frame_url));
   assert.ok(submissions.some(b=>b.model==='wan3.0-nsfw'&&!b.resolution));
   const markdown=pageMarkdown(page);
   assert.ok(markdown.includes('参考视频不计费'));
   assert.ok(markdown.includes('2–30秒'));
-  assert.ok(!/480p|1080p|标准版|快速版|Prime|8个型号|三档|特殊玩法/.test(markdown));
+  assert.ok(!/480p|标准版|快速版|Prime|8个型号|三档|特殊玩法/.test(markdown));
   assert.ok(!/image_urls|video_urls|audio_urls|wan-3\.0-prime|wan3\.0-video|wan-3\.0-(?:标准|快速|\d+p)/.test(markdown));
   for(const [lang,file] of [['javascript','video.mjs'],['python','video.py']]){
     assert.equal(page.blocks.find(b=>b.lang===lang).value.replaceAll('\r\n','\n'),readFileSync(new URL('../public/docs/examples/'+file,import.meta.url),'utf8').replaceAll('\r\n','\n'));

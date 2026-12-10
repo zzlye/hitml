@@ -4,6 +4,7 @@ import { BANANA_MODEL_BLOCKS, BANANA_PARAMETER_BLOCKS, BANANA_REFERENCE_BLOCKS, 
 import { MIDJOURNEY_PAGES } from "./midjourney-details.js?v=20261106-mj-url";
 import { MINIMAX_H3_PAGE } from "./minimax-h3-details.js?v=20261110-minimax-h3";
 import { BANANA_EXAMPLE } from "./banana-example.js?v=20261210-banana3";
+import { TACO_VIDEO_MODEL, TACO_VIDEO_BLOCKS } from "./taco-video-details.js?v=20261210-taco-replace";
 
 export const API_ORIGIN = "https://api.zzlye.xyz";
 const legacyMediaModels = [
@@ -86,6 +87,7 @@ const legacyMediaModels = [
     "kind": "视频",
     "protocol": "Videos"
   },
+  TACO_VIDEO_MODEL,
   {
     "name": "sd2.0-720p",
     "page": "sd-video",
@@ -2824,6 +2826,20 @@ const replaceSections = (page, replacements) => {
 
 const modelPages = legacyPages.map((page) => {
   if (page.id === 'image2') return createImageGroupPage(IMAGE_GROUPS.find(group => group.id === 'image2'), page);
+  if (page.id === 'video') {
+    const modelTableIndex = page.blocks.findIndex(block => block.type === 'table' && block.headers[0] === '模型名称');
+    const modelTable = page.blocks[modelTableIndex];
+    const baseTable = {
+      ...modelTable,
+      rows: [...modelTable.rows, ['`taco-2.0-replace`', '视频替换', '固定`1080p`', '最多10张', '最多10条', '最多10条']]
+    };
+    return {
+      ...page,
+      title: 'Wan 与 TACO 视频',
+      lead: 'Wan 3.0两款固定720p型号、TACO 2.0 Replace固定1080p及各自的视频时长、参考素材上限、异步查询和结果下载。',
+      blocks: [...page.blocks.slice(0, modelTableIndex), baseTable, ...page.blocks.slice(modelTableIndex + 1, -1), ...TACO_VIDEO_BLOCKS, page.blocks.at(-1)]
+    };
+  }
   if (page.id === 'banana') {
     const updated = replaceSections(page, {
       '模型与接口': (blocks) => [blocks[0], ...BANANA_MODEL_BLOCKS],
