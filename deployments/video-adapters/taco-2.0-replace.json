@@ -1,0 +1,109 @@
+{
+  "format": "newapi-video-adapters",
+  "format_version": 1,
+  "templates": [
+    {
+      "id": "taco-2-0-replace-ai666-v1",
+      "name": "TACO 2.0 Replace 视频替换",
+      "protocol": {
+        "enabled": true,
+        "submit_path": "/v1/video/generations",
+        "poll_path": "/v1/video/generations/{id}",
+        "poll_method": "GET",
+        "poll_id_field": "task_id",
+        "content_path": "",
+        "encoding": "json",
+        "auth_mode": "header",
+        "auth_name": "Authorization",
+        "auth_prefix": "Bearer ",
+        "fields": [
+          {
+            "source": "model",
+            "target": "model",
+            "format": "identity"
+          },
+          {
+            "source": "prompt",
+            "target": "prompt",
+            "format": "identity"
+          },
+          {
+            "source": "duration",
+            "target": "duration",
+            "format": "identity"
+          },
+          {
+            "source": "resolution",
+            "target": "resolution",
+            "format": "identity"
+          },
+          {
+            "source": "aspect_ratio",
+            "target": "aspect_ratio",
+            "format": "identity"
+          },
+          {
+            "source": "image_urls",
+            "target": "images",
+            "format": "identity"
+          },
+          {
+            "source": "video_urls",
+            "target": "videos",
+            "format": "identity"
+          },
+          {
+            "source": "audio_urls",
+            "target": "audios",
+            "format": "identity"
+          }
+        ],
+        "defaults": {},
+        "headers": {},
+        "capabilities": {
+          "duration": {
+            "min": 5,
+            "max": 60,
+            "default": 5
+          },
+          "resolutions": [
+            "1080p"
+          ],
+          "modes": [
+            "references"
+          ],
+          "image_limit": 10,
+          "video_limit": 10,
+          "audio_limit": 10,
+          "video_requires_image": true,
+          "media_transport": "url",
+          "parameters": []
+        },
+        "response": {
+          "id": "id|task_id",
+          "status": "status",
+          "url": "metadata.url",
+          "error": "error.message|message",
+          "progress": "progress",
+          "states": {
+            "queued": "queued",
+            "in_progress": "in_progress",
+            "completed": "completed",
+            "failed": "failed"
+          }
+        }
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "taco-2-0-replace-ai666-rule-v1",
+      "enabled": true,
+      "channel_ids": [],
+      "models": [
+        "taco-2.0-replace"
+      ],
+      "template_id": "taco-2-0-replace-ai666-v1"
+    }
+  ]
+}

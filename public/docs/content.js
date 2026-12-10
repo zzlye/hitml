@@ -1,10 +1,10 @@
 // 每个模型页包含完整接入流程，正文和Markdown导出使用同一份参数说明。
 import { IMAGE_GROUPS, createImageGroupPage, INTERNAL_TASK_BLOCKS } from "./image-groups.js?v=20261105-image26";
-import { BANANA_MODEL_BLOCKS, BANANA_PARAMETER_BLOCKS, BANANA_REFERENCE_BLOCKS, SEEDREAM_MODEL_BLOCKS, SEEDREAM_PARAMETER_BLOCKS } from "./image-model-details.js?v=20261210-banana3";
+import { BANANA_MODEL_BLOCKS, BANANA_PARAMETER_BLOCKS, BANANA_REFERENCE_BLOCKS, SEEDREAM_MODEL_BLOCKS, SEEDREAM_PARAMETER_BLOCKS } from "./image-model-details.js?v=20261210-banana-clean";
 import { MIDJOURNEY_PAGES } from "./midjourney-details.js?v=20261106-mj-url";
 import { MINIMAX_H3_PAGE } from "./minimax-h3-details.js?v=20261110-minimax-h3";
-import { BANANA_EXAMPLE } from "./banana-example.js?v=20261210-banana3";
-import { TACO_VIDEO_MODEL, TACO_VIDEO_BLOCKS } from "./taco-video-details.js?v=20261210-taco-replace";
+import { BANANA_EXAMPLE } from "./banana-example.js?v=20261210-banana-clean";
+import { TACO_VIDEO_MODEL, TACO_VIDEO_BLOCKS } from "./taco-video-details.js?v=20261210-banana-clean";
 
 export const API_ORIGIN = "https://api.zzlye.xyz";
 const legacyMediaModels = [
@@ -2853,7 +2853,7 @@ const modelPages = legacyPages.map((page) => {
         : block),
       label: '香蕉',
       title: 'Nano Banana 2 / 2.1 / 3 / Pro',
-      lead: '四款香蕉型号的Gemini原生接入、官方输出尺寸、Nano Banana 3透明背景与高阶图片能力、参考图编辑和异步任务。'
+      lead: '四款香蕉型号的接入参数、比例与输出尺寸、Nano Banana 3透明背景与分层、参考图编辑和异步任务。'
     };
   }
   if (page.id === 'seedream') return {

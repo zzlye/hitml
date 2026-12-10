@@ -14,7 +14,7 @@ export const BANANA_MODELS = [
   ['nano-banana-3', '1K、2K、4K、8K', '14种', '支持透明背景、分层与物体分割']
 ];
 
-// 这里逐项采用Google官方列出的Nano Banana 3输出尺寸。
+// Nano Banana 3按比例分别列出输出尺寸，不套用旧型号的像素映射。
 export const BANANA3_SIZE_ROWS = [
   ['1:1', '1024x1024', '2048x2048', '4096x4096', '8192x8192'],
   ['1:4', '512x2048', '1024x4096', '2048x8192', '4096x16384'],
@@ -39,7 +39,7 @@ export const BANANA_MODEL_BLOCKS = [
     ['`nano-banana-3`', '1K、2K、4K、8K', '14种', '最多14张', '原生透明、分层、物体分割与8K']
   ]),
   table(['模型', '文生图 / 图生图接口'], BANANA_MODELS.map(([model]) => [model, `POST /v1beta/models/${model}:generateContent`])),
-  note('四款型号使用Gemini原生generateContent协议，model写在URL路径中，使用平台模型名，不在JSON顶层添加model。Google官方模型代码与本站模型别名对应关系见上表。文生图和图生图只相差parts中是否包含参考图。')
+  note('四款型号使用generateContent协议，model写在URL路径中，填写上表中的本站模型名称，不在JSON顶层添加model。文生图和图生图只相差parts中是否包含参考图。')
 ];
 
 // 香蕉像素映射不经过GPT Image的像素预算或3:1比例规整。
@@ -75,35 +75,30 @@ export const BANANA_PARAMETER_BLOCKS = [
     ['generationConfig.imageConfig.background', 'string', '仅nano-banana-3', 'auto、opaque、transparent；透明输出使用PNG，详见Nano Banana 3专项说明'],
     ['generationConfig.imageConfig.task', 'string', '仅nano-banana-3', 'UPSCALE用于放大参考图片；SVG_LAYERING用于分层SVG与PNG预览']
   ]),
-  paragraph('请求仍使用Gemini原生字段，不添加Images协议的quality、output_format、n或size。Nano Banana 3的background与task放在generationConfig.imageConfig内，不使用Interactions API的response_format字段。需要多张独立结果时创建多个请求并分别保存任务编号。'),
+  paragraph('请求使用本页列出的generateContent字段，不添加Images协议的quality、output_format、n或size。Nano Banana 3的background与task放在generationConfig.imageConfig内。需要多张独立结果时创建多个请求并分别保存任务编号。'),
   heading('Nano Banana 2 / 2.1 / Pro比例与尺寸（不含Nano Banana 3）'),
-  paragraph('请求只发送aspectRatio与imageSize，下表宽高用于说明输出尺寸，不作为size字段发送。前10种比例四款型号均支持；后4种超宽/超长比例不适用于nano-banana-pro。512列仅用于nano-banana-2。Nano Banana 3官方像素映射见下表。'),
+  paragraph('请求只发送aspectRatio与imageSize，下表宽高用于说明输出尺寸，不作为size字段发送。前10种比例四款型号均支持；后4种超宽/超长比例不适用于nano-banana-pro。512列仅用于nano-banana-2。Nano Banana 3的尺寸单独列在下一张表中。'),
   table(['aspectRatio', '512：仅Banana 2', '1K', '2K', '4K'], BANANA_SIZE_ROWS),
   note('Pro的1K、2K、4K分别对应1024、2048、4096像素方图；2.1不支持512档位。21:9的512尺寸单独列出，不从1K等比推算；保存时读取实际图片宽高。'),
   heading('Nano Banana 3：比例与1K至8K输出尺寸'),
-  paragraph('以下尺寸来自Google官方Nano Banana 3表格；输出尺寸会随aspectRatio和imageSize变化，不使用旧型号的像素映射。图片输出还会计入相应图像token。'),
+  paragraph('使用aspectRatio选择画面比例，imageSize选择1K、2K、4K或8K档位，下表列出各组合对应的宽×高。请求中填写比例和档位即可，不填写像素尺寸。'),
   table(['aspectRatio', '1K', '2K', '4K', '8K'], BANANA3_SIZE_ROWS),
-  note('nano-banana-3支持1:1、1:4、1:8、2:3、3:2、3:4、4:1、4:3、4:5、5:4、8:1、9:16、16:9、21:9。8K图像像素尺寸最高可达22528x2816或8192x8192，输出按官方档位表为准。'),
-  heading('Nano Banana 3：透明背景与官方新增能力'),
+  note('nano-banana-3支持表中的14种比例。1:1的8K档位为8192x8192，8:1为22528x2816；其他组合按对应行查看，保存后可读取文件的实际宽高。'),
+  heading('Nano Banana 3：透明背景、放大与分层'),
   table(['generationConfig.imageConfig字段', '可用值', '用途'], [
     ['`background`', '`auto`、`opaque`、`transparent`', '`transparent`生成带Alpha的RGBA PNG；`auto`由模型根据提示和输入决定透明或不透明；该参数仅属于Nano Banana 3'],
-    ['`task`', '`UPSCALE`', '直接将输入图片放大到2K、4K或8K，尽量保持原构图与比例；官方支持一次处理1–14张图片'],
-    ['`task`', '`SVG_LAYERING`', '生成可编辑分层SVG，并同时返回扁平PNG预览；官方要求单轮调用']
+    ['`task`', '`UPSCALE`', '直接将输入图片放大到2K、4K或8K，尽量保持原构图与比例；一次处理1–14张图片'],
+    ['`task`', '`SVG_LAYERING`', '生成可编辑分层SVG，并同时返回扁平PNG预览；使用单轮请求']
   ]),
-  paragraph('官方还列出文字指令分层（3–6个全画布图层）、透明背景物体分割、硬遮罩编辑和Google Search图像Grounding。分层与分割通过提示词描述目标；硬遮罩编辑要按官方BASE_IMAGE/MASK元数据格式提供图片。不要把这些功能误写成Nano Banana 2、2.1或Pro都支持。'),
+  paragraph('需要分层时，在提示词中说明各图层的内容；需要物体分割时，说明要提取的主体及透明背景要求。这些扩展能力仅用于nano-banana-3，其他型号仍按各自的参数表调用。'),
   heading('Nano Banana 3透明PNG请求示例'),
-  paragraph('以下使用本站的nano-banana-3别名和Gemini原生generateContent入口，其他请求字段与香蕉图生图保持一致。'),
+  paragraph('以下使用本站nano-banana-3模型与generateContent入口，其他请求字段与本页图生图示例保持一致。'),
   { type: 'code', lang: 'bash', value: `curl --fail-with-body --max-time 120 'https://api.zzlye.xyz/v1beta/models/nano-banana-3:generateContent' \\
   -H "Authorization: Bearer $WENYUN_API_KEY" \\
   -H 'Content-Type: application/json' \\
   -H 'Prefer: respond-async' \\
   --data '{"contents":[{"role":"user","parts":[{"text":"一个橘子形状的应用图标，正面居中，边缘清晰，不添加投影"}]}],"generationConfig":{"responseModalities":["IMAGE"],"imageConfig":{"aspectRatio":"1:1","imageSize":"2K","background":"transparent"}}}'` },
-  note('透明输出选择PNG并检查返回图片的Alpha通道。Google官方模型代码是gemini-nano-banana-3；本站请求URL使用在NewAPI模型列表中显示的nano-banana-3。'),
-  heading('Google官方资料'),
-  table(['主题', '官方文档'], [
-    ['Nano Banana 3模型代码、输入输出与官方能力', 'https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-3'],
-    ['generateContent参数、透明背景与各比例像素尺寸', 'https://ai.google.dev/gemini-api/docs/image-generation']
-  ]),
+  note('透明结果请保存为PNG，并检查文件是否包含Alpha通道。请求URL中的模型名称填写nano-banana-3。'),
   heading('Nano Banana 2.1完整请求'),
   paragraph('下面是新增型号的16:9、2K创建请求。添加Prefer请求头后返回网关异步任务，随后按poll_url查询。'),
   { type: 'code', lang: 'bash', value: `curl --fail-with-body --max-time 120 'https://api.zzlye.xyz/v1beta/models/nano-banana-2.1:generateContent' \\

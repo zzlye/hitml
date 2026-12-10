@@ -1,5 +1,5 @@
-import { pages, navigation } from "./content.js?v=20261210-taco";
-import { pageMarkdown, renderPage, renderNavigation, resolveRoute } from "./document.js?v=20261210-taco";
+import { pages, navigation } from "./content.js?v=20261210-banana-clean";
+import { pageMarkdown, renderPage, renderNavigation, resolveRoute } from "./document.js?v=20261210-banana-clean";
 
 const content = document.querySelector("#docs-content");
 const nav = document.querySelector("#docs-nav");

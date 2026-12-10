@@ -152,7 +152,9 @@ test('香蕉型号、14种比例和512专属档位不套用GPT像素限制',asyn
   const body3=JSON.parse(banana3.value.match(/--data\s+'([\s\S]*?)'/)[1]);
   assert.equal(body3.generationConfig.imageConfig.background,'transparent');
   assert.equal(body3.generationConfig.imageConfig.imageSize,'2K');
-  assert.ok(pageMarkdown(page).includes('gemini-nano-banana-3'));
+  const bananaMarkdown=pageMarkdown(page);
+  assert.ok(!/Google|谷歌|官方|ai\.google\.dev|gemini-nano-banana-3/i.test(bananaMarkdown));
+  assert.ok(!/Google|谷歌|官方|ai\.google\.dev|gemini-nano-banana-3/i.test(renderPage(page)));
   assert.ok(pageMarkdown(page).includes('SVG_LAYERING'));
 });
 
@@ -223,7 +225,9 @@ test('五类模型文档各自包含异步闭环与可执行示例', () => {
 test('Wan参数、整数进度与两种异步状态不能混用', () => {
   const page=pages.find(p=>p.id==='video'),text=pageMarkdown(page);
   for(const value of ['images','videos','audios','30秒','720p','wan3.0-nsfw','completed','succeeded','/v1/videos/','/v1/tasks/']) assert.ok(text.includes(value),value);
-  for(const b of page.blocks.filter(b=>b.lang==='json')) {
+  const tacoStart=page.blocks.findIndex(b=>b.type==='heading'&&b.value==='TACO 2.0 Replace：视频替换');
+  assert.ok(tacoStart>0);
+  for(const b of page.blocks.slice(0,tacoStart).filter(b=>b.lang==='json')) {
     const obj=JSON.parse(b.value);
     if(obj.progress!==undefined) assert.ok(Number.isInteger(obj.progress)&&obj.progress>=0&&obj.progress<=100);
     if(obj.object==='video') assert.ok(['queued','in_progress','completed','failed'].includes(obj.status));
@@ -237,7 +241,7 @@ test('所有cURL请求体是合法JSON且使用本站端点', () => {
   let count=0;
   for(const page of pages) for(const block of page.blocks.filter(b=>b.type==='code'&&b.lang==='bash')) {
     for(const [,body] of block.value.matchAll(/--data\s+'([\s\S]*?)'/g)) { assert.doesNotThrow(()=>JSON.parse(body),page.id);count++; }
-    if(block.value.includes('curl ')) assert.ok(block.value.includes('https://api.zzlye.xyz/'),page.id);
+    if(block.value.includes('curl ')) assert.ok(/https:\/\/api\.(?:zzlye\.xyz|xn--v5z30ywuk\.com)\//.test(block.value),page.id);
   }
   assert.ok(count>=7);
 });
@@ -316,9 +320,10 @@ test('视频分组保留Wan两款型号并加入TACO Replace，各自规格和�
     assert.ok(row[2].includes('固定`720p`'));
   }
   assert.deepEqual(table.rows[2],['`taco-2.0-replace`','视频替换','固定`1080p`','最多10张','最多10条','最多10条']);
-  assert.ok(pageMarkdown(page).includes('POST https://api.zzlye.xyz/v1/video`'));
-  assert.ok(pageMarkdown(page).includes('GET https://api.zzlye.xyz/v1/video/{task_id}`'));
-  assert.ok(!pageMarkdown(page).includes('api.zzlye.xyz/v1/video/generations'));
+  assert.ok(pageMarkdown(page).includes('POST https://api.xn--v5z30ywuk.com/v1/videos`'));
+  assert.ok(pageMarkdown(page).includes('GET https://api.xn--v5z30ywuk.com/v1/videos/{task_id}`'));
+  assert.ok(pageMarkdown(page).includes('GET https://api.xn--v5z30ywuk.com/v1/videos/{task_id}/content`'));
+  assert.ok(!pageMarkdown(page).includes('api.xn--v5z30ywuk.com/v1/video/generations'));
   const requests=[];
   for(const b of page.blocks.filter(b=>b.type==='code')){
     if(b.lang==='json')requests.push(JSON.parse(b.value));
@@ -330,8 +335,8 @@ test('视频分组保留Wan两款型号并加入TACO Replace，各自规格和�
     if(body.model==='taco-2.0-replace'){
       assert.ok(Number.isInteger(body.duration)&&body.duration>=5&&body.duration<=60);
       assert.equal(body.resolution,'1080p');
-      assert.ok(body.videos?.length);
-      for(const key of ['images','videos','audios'])assert.ok((body[key]||[]).length<=10);
+      assert.ok(body.video_urls?.length);
+      for(const key of ['image_urls','video_urls','audio_urls'])assert.ok((body[key]||[]).length<=10);
     } else {
       assert.ok(Number.isInteger(body.duration)&&body.duration>=2&&body.duration<=30);
       if(body.resolution)assert.equal(body.resolution,'720p');
@@ -339,22 +344,30 @@ test('视频分组保留Wan两款型号并加入TACO Replace，各自规格和�
       assert.ok((body.videos||[]).length<=5);
       assert.ok((body.audios||[]).length<=5);
     }
-    for(const key of ['images','videos','audios']){
+    for(const key of body.model==='taco-2.0-replace'?['image_urls','video_urls','audio_urls']:['images','videos','audios']){
       for(const url of body[key]||[])assert.ok(url.startsWith('https://'));
     }
-    for(const key of ['seconds','input_reference','image_urls','video_urls','audio_urls'])assert.ok(!(key in body));
+    const forbidden=body.model==='taco-2.0-replace'?['images','videos','audios']:['image_urls','video_urls','audio_urls'];
+    for(const key of ['seconds','input_reference',...forbidden])assert.ok(!(key in body));
     if(body.last_frame_url)assert.ok(body.first_frame_url);
   }
   assert.ok(submissions.some(b=>b.model==='wan-3.0'&&b.duration===30&&b.images?.length===2));
-  assert.ok(submissions.some(b=>b.model==='taco-2.0-replace'&&b.duration===10&&b.resolution==='1080p'));
-  assert.ok(submissions.some(b=>b.videos?.length&&b.audios?.length&&b.images?.length));
+  assert.ok(submissions.some(b=>b.model==='taco-2.0-replace'&&b.duration===10&&b.resolution==='1080p'&&b.video_urls?.length));
+  assert.ok(submissions.some(b=>b.video_urls?.length&&b.audio_urls?.length&&b.image_urls?.length));
   assert.ok(submissions.some(b=>b.first_frame_url&&b.last_frame_url));
   assert.ok(submissions.some(b=>b.model==='wan3.0-nsfw'&&!b.resolution));
   const markdown=pageMarkdown(page);
+  const tacoBlocks=page.blocks.slice(page.blocks.findIndex(b=>b.type==='heading'&&b.value==='TACO 2.0 Replace：视频替换'));
+  const tacoSubmit=tacoBlocks.find(b=>b.lang==='bash'&&b.value.includes('--data'));
+  assert.ok(tacoSubmit.value.includes('Prefer: respond-async'));
+  const tacoResponses=tacoBlocks.filter(b=>b.lang==='json').map(b=>JSON.parse(b.value));
+  assert.ok(tacoResponses.some(b=>b.id==='async_example'&&b.status==='pending'&&b.poll_url==='/v1/tasks/async_example'));
+  assert.ok(tacoResponses.some(b=>b.id==='async_example'&&b.status==='succeeded'&&b.result_expired===false&&b.media[0].kind==='video'));
+  assert.ok(tacoResponses.some(b=>b.id==='task_example'&&b.status==='completed'&&b.progress==='100'&&b.url.endsWith('/content')));
   assert.ok(markdown.includes('参考视频不计费'));
   assert.ok(markdown.includes('2–30秒'));
   assert.ok(!/480p|标准版|快速版|Prime|8个型号|三档|特殊玩法/.test(markdown));
-  assert.ok(!/image_urls|video_urls|audio_urls|wan-3\.0-prime|wan3\.0-video|wan-3\.0-(?:标准|快速|\d+p)/.test(markdown));
+  assert.ok(!/wan-3\.0-prime|wan3\.0-video|wan-3\.0-(?:标准|快速|\d+p)/.test(markdown));
   for(const [lang,file] of [['javascript','video.mjs'],['python','video.py']]){
     assert.equal(page.blocks.find(b=>b.lang===lang).value.replaceAll('\r\n','\n'),readFileSync(new URL('../public/docs/examples/'+file,import.meta.url),'utf8').replaceAll('\r\n','\n'));
   }
