@@ -316,6 +316,9 @@ test('视频分组保留Wan两款型号并加入TACO Replace，各自规格和�
     assert.ok(row[2].includes('固定`720p`'));
   }
   assert.deepEqual(table.rows[2],['`taco-2.0-replace`','视频替换','固定`1080p`','最多10张','最多10条','最多10条']);
+  assert.ok(pageMarkdown(page).includes('POST https://api.zzlye.xyz/v1/video`'));
+  assert.ok(pageMarkdown(page).includes('GET https://api.zzlye.xyz/v1/video/{task_id}`'));
+  assert.ok(!pageMarkdown(page).includes('api.zzlye.xyz/v1/video/generations'));
   const requests=[];
   for(const b of page.blocks.filter(b=>b.type==='code')){
     if(b.lang==='json')requests.push(JSON.parse(b.value));

@@ -23,8 +23,8 @@ export const TACO_VIDEO_BLOCKS = [
     ['参考图片', '最多10张'],
     ['参考视频', '最多10条'],
     ['参考音频', '最多10条'],
-    ['视频创建', '`POST https://api.zzlye.xyz/v1/video/generations`'],
-    ['任务查询', '`GET https://api.zzlye.xyz/v1/video/generations/{task_id}`']
+    ['视频创建', '`POST https://api.zzlye.xyz/v1/video`'],
+    ['任务查询', '`GET https://api.zzlye.xyz/v1/video/{task_id}`']
   ]),
   table(['字段', '类型', '规则'], [
     ['`model`', 'string', '固定填写`taco-2.0-replace`'],
@@ -37,7 +37,7 @@ export const TACO_VIDEO_BLOCKS = [
     ['`aspect_ratio`', 'string', '可选画面比例，例如`16:9`或`9:16`']
   ]),
   heading('TACO 2.0 Replace请求示例'),
-  code('bash', `curl --fail-with-body --max-time 120 'https://api.zzlye.xyz/v1/video/generations' \\
+  code('bash', `curl --fail-with-body --max-time 120 'https://api.zzlye.xyz/v1/video' \\
   -H "Authorization: Bearer $WENYUN_API_KEY" \\
   -H 'Content-Type: application/json' \\
   --data '{
@@ -58,7 +58,7 @@ export const TACO_VIDEO_BLOCKS = [
     status: 'queued', progress: 0, created_at: 1790900000,
     duration: 10, size: '1920x1080'
   }),
-  code('bash', `curl --fail-with-body --max-time 30 'https://api.zzlye.xyz/v1/video/generations/<TASK_ID>' \\
+  code('bash', `curl --fail-with-body --max-time 30 'https://api.zzlye.xyz/v1/video/<TASK_ID>' \\
   -H "Authorization: Bearer $WENYUN_API_KEY"`),
   json({
     id: 'task_example', object: 'video', model: 'taco-2.0-replace',
