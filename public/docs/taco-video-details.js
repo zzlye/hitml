@@ -8,7 +8,7 @@ const json = value => code('json', JSON.stringify(value, null, 2));
 // 型号规格由当前渠道提供，客户端字段和异步流程沿用本站统一协议。
 export const TACO_VIDEO_MODEL = {
   name: 'taco-2.0-replace',
-  page: 'video',
+  page: 'taco-2.0-replace',
   kind: '视频',
   protocol: 'Videos'
 };
@@ -94,3 +94,11 @@ export const TACO_VIDEO_BLOCKS = [
     ['`result_expired: true`或媒体已过期', '原任务已无法下载，及时保存成功结果；过期不会把原任务变成未完成。']
   ])
 ];
+
+export const TACO_VIDEO_PAGE = {
+  id: 'taco-2.0-replace',
+  label: 'TACO 2.0 Replace',
+  title: 'TACO 2.0 Replace 视频',
+  lead: '视频替换接口、输入素材要求、参数、异步任务查询、结果下载与常见错误。',
+  blocks: TACO_VIDEO_BLOCKS
+};

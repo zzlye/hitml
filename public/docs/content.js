@@ -1,10 +1,10 @@
 // 每个模型页包含完整接入流程，正文和Markdown导出使用同一份参数说明。
 import { IMAGE_GROUPS, createImageGroupPage, INTERNAL_TASK_BLOCKS } from "./image-groups.js?v=20261105-image26";
-import { BANANA_MODEL_BLOCKS, BANANA_PARAMETER_BLOCKS, BANANA_REFERENCE_BLOCKS, SEEDREAM_MODEL_BLOCKS, SEEDREAM_PARAMETER_BLOCKS } from "./image-model-details.js?v=20261210-banana-clean";
+import { BANANA_MODEL_BLOCKS, BANANA_PARAMETER_BLOCKS, BANANA_REFERENCE_BLOCKS, SEEDREAM_MODEL_BLOCKS, SEEDREAM_PARAMETER_BLOCKS } from "./image-model-details.js?v=20261211-taco-page";
 import { MIDJOURNEY_PAGES } from "./midjourney-details.js?v=20261106-mj-url";
 import { MINIMAX_H3_PAGE } from "./minimax-h3-details.js?v=20261110-minimax-h3";
-import { BANANA_EXAMPLE } from "./banana-example.js?v=20261210-banana-clean";
-import { TACO_VIDEO_MODEL, TACO_VIDEO_BLOCKS } from "./taco-video-details.js?v=20261210-banana-clean";
+import { BANANA_EXAMPLE } from "./banana-example.js?v=20261211-taco-page";
+import { TACO_VIDEO_MODEL, TACO_VIDEO_PAGE } from "./taco-video-details.js?v=20261211-taco-page";
 
 export const API_ORIGIN = "https://api.zzlye.xyz";
 const legacyMediaModels = [
@@ -2826,20 +2826,6 @@ const replaceSections = (page, replacements) => {
 
 const modelPages = legacyPages.map((page) => {
   if (page.id === 'image2') return createImageGroupPage(IMAGE_GROUPS.find(group => group.id === 'image2'), page);
-  if (page.id === 'video') {
-    const modelTableIndex = page.blocks.findIndex(block => block.type === 'table' && block.headers[0] === '模型名称');
-    const modelTable = page.blocks[modelTableIndex];
-    const baseTable = {
-      ...modelTable,
-      rows: [...modelTable.rows, ['`taco-2.0-replace`', '视频替换', '固定`1080p`', '最多10张', '最多10条', '最多10条']]
-    };
-    return {
-      ...page,
-      title: 'Wan 与 TACO 视频',
-      lead: 'Wan 3.0两款固定720p型号、TACO 2.0 Replace固定1080p及各自的视频时长、参考素材上限、异步查询和结果下载。',
-      blocks: [...page.blocks.slice(0, modelTableIndex), baseTable, ...page.blocks.slice(modelTableIndex + 1, -1), ...TACO_VIDEO_BLOCKS, page.blocks.at(-1)]
-    };
-  }
   if (page.id === 'banana') {
     const updated = replaceSections(page, {
       '模型与接口': (blocks) => [blocks[0], ...BANANA_MODEL_BLOCKS],
@@ -2889,6 +2875,7 @@ const modelPages = legacyPages.map((page) => {
 const imageTemplate = legacyPages.find(page => page.id === 'image2');
 export const pages = [
   ...modelPages,
+  TACO_VIDEO_PAGE,
   MINIMAX_H3_PAGE,
   ...IMAGE_GROUPS.filter(group => group.id !== 'image2').map(group => createImageGroupPage(group, imageTemplate))
 ].map(page => ({ ...page, blocks: [...INTERNAL_TASK_BLOCKS, ...page.blocks] }));
@@ -2896,7 +2883,7 @@ export const pages = [
 // 按生图和视频归类，保留各模型的独立文档路由。
 export const navigation = [
   { id: 'image-models', label: '生图', pages: ['image-1k', 'banana', 'image-az', 'image-adobe', 'image-official', 'image2', 'seedream', 'mj-v8.2'] },
-  { id: 'video-models', label: '视频', pages: ['video', 'sd-video', 'minimax-h3'] }
+  { id: 'video-models', label: '视频', pages: ['video', 'taco-2.0-replace', 'sd-video', 'minimax-h3'] }
 ];
 
 // 同名型号可属于多个文档，公开型号注册表使用完整名称去重。
