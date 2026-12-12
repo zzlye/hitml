@@ -1,11 +1,13 @@
 // 每个模型页包含完整接入流程，正文和Markdown导出使用同一份参数说明。
 import { IMAGE_GROUPS, createImageGroupPage, INTERNAL_TASK_BLOCKS } from "./image-groups.js?v=20261105-image26";
-import { BANANA_MODEL_BLOCKS, BANANA_PARAMETER_BLOCKS, BANANA_REFERENCE_BLOCKS, SEEDREAM_MODEL_BLOCKS, SEEDREAM_PARAMETER_BLOCKS } from "./image-model-details.js?v=20261211-taco-page";
+import { BANANA_MODEL_BLOCKS, BANANA_PARAMETER_BLOCKS, BANANA_REFERENCE_BLOCKS } from "./image-model-details.js?v=20261212-seedream55";
 import { MIDJOURNEY_PAGES } from "./midjourney-details.js?v=20261106-mj-url";
 import { MINIMAX_H3_PAGE } from "./minimax-h3-details.js?v=20261110-minimax-h3";
 import { BANANA_EXAMPLE } from "./banana-example.js?v=20261211-taco-page";
 import { TACO_VIDEO_MODEL, TACO_VIDEO_PAGE } from "./taco-video-details.js?v=20261211-taco-page";
 import { HAPPY_WAN_MODELS, HAPPY_WAN_PAGE } from "./happywan-details.js?v=20261212-happywan";
+
+import { createSeedreamPage, SEEDREAM_55_MODELS } from "./seedream-details.js?v=20261212-seedream55";
 
 export const API_ORIGIN = "https://api.zzlye.xyz";
 const legacyMediaModels = [
@@ -2843,33 +2845,7 @@ const modelPages = legacyPages.map((page) => {
       lead: '四款香蕉型号的接入参数、比例与输出尺寸、Nano Banana 3透明背景与分层、参考图编辑和异步任务。'
     };
   }
-  if (page.id === 'seedream') return {
-    ...replaceSections(page, {
-      '模型选择': (blocks) => [blocks[0], ...SEEDREAM_MODEL_BLOCKS],
-      '文生图': (blocks) => [blocks[0], {
-        type: 'code', lang: 'bash', value: `curl --fail-with-body --max-time 120 'https://api.zzlye.xyz/v1/images/generations' \\
-  -H "Authorization: Bearer $WENYUN_API_KEY" \\
-  -H 'Content-Type: application/json' \\
-  -H 'Prefer: respond-async' \\
-  --data '{"model":"seedream-5-pro","prompt":"一幅花店门口的清晨插画，柔和日光","size":"2560x1440","response_format":"b64_json","n":1}'`
-      }],
-      '参考图编辑': (blocks) => [blocks[0], {
-        type: 'code', lang: 'bash', value: `curl --fail-with-body --max-time 120 'https://api.zzlye.xyz/v1/images/edits' \\
-  -H "Authorization: Bearer $WENYUN_API_KEY" \\
-  -H 'Prefer: respond-async' \\
-  -F 'model=seedream-5-pro' \\
-  -F 'prompt=保留第一张图的商品，参考第二张图的色调和构图' \\
-  -F 'image[]=@product.png' \\
-  -F 'image[]=@style.png' \\
-  -F 'size=2048x2048' \\
-  -F 'response_format=b64_json' \\
-  -F 'n=1'`
-      }],
-      '常用字段': (blocks) => [blocks[0], ...SEEDREAM_PARAMETER_BLOCKS]
-    }),
-    title: 'Seedream 5 Pro',
-    lead: '1K、2K图片生成与最多10张参考图编辑，包含具体像素尺寸、异步任务与文件下载。'
-  };
+  if (page.id === 'seedream') return createSeedreamPage(page, replaceSections);
   return page;
 }).flatMap((page) => page.id === 'seedream' ? [page, ...MIDJOURNEY_PAGES] : [page]);
 
@@ -2892,6 +2868,7 @@ export const navigation = [
 export const mediaModels = [
   ...legacyMediaModels.filter(model => model.page !== 'image2'),
   ...HAPPY_WAN_MODELS,
+  ...SEEDREAM_55_MODELS.map(name => ({ name, page: 'seedream', kind: '图片', protocol: 'Images' })),
   { name: 'minimax-h3-768p', page: 'minimax-h3', kind: '视频', protocol: 'Videos' },
   ...IMAGE_GROUPS.flatMap(group => group.models.map(name => ({ name, page: group.id, kind: '图片', protocol: 'Images' })))
 ].filter((model, index, models) => models.findIndex(item => item.name === model.name) === index);

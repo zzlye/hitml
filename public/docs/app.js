@@ -1,5 +1,5 @@
-import { pages, navigation } from "./content.js?v=20261212-happywan";
-import { pageMarkdown, renderPage, renderNavigation, resolveRoute } from "./document.js?v=20261212-happywan";
+import { pages, navigation } from "./content.js?v=20261212-seedream55";
+import { pageMarkdown, renderPage, renderNavigation, resolveRoute } from "./document.js?v=20261212-seedream55";
 
 const content = document.querySelector("#docs-content");
 const nav = document.querySelector("#docs-nav");

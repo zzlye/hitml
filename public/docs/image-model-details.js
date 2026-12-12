@@ -174,24 +174,3 @@ export const BANANA_REFERENCE_BLOCKS = [
   ]),
   note('上表描述参考主体的高保真组合能力，不表示一定逐像素保留原图。Nano Banana 3、2.1与2支持最多10张物体图和最多4张角色一致性图；Pro支持最多6张物体图、5张角色图和3张风格图。所有inlineData与fileData图片合计不超过14项。')
 ];
-
-export const SEEDREAM_MODEL_BLOCKS = [
-  table(['模型名称', '接口', '尺寸档位', '参考图上限'], [['seedream-5-pro', 'Images文生图与图片编辑', '1K、2K', '最多10张']]),
-  paragraph('文生图使用JSON，图片编辑使用multipart/form-data；不需要封装香蕉的contents，也不需要在服务器增加图片格式转换服务。')
-];
-export const SEEDREAM_PARAMETER_BLOCKS = [
-  table(['字段', '类型', '要求 / 默认建议', '说明'], [
-    ['model', 'string', '必填', 'seedream-5-pro'],
-    ['prompt', 'string', '必填', '生成内容；编辑时按顺序说明参考图用途与保留细节'],
-    ['size', 'string', '建议1024x1024', '使用下表具体宽高，不发送1K、2K或16:9'],
-    ['image / image[]', '文件', '图生图必填', '单图用image，多图重复image[]；最多10张PNG/JPEG/WebP参考图'],
-    ['n', 'integer', '建议1', '输出数量，多次生成分别保存任务编号，不等同于参考图数量'],
-    ['response_format', 'string', '建议b64_json', '读取data[].b64_json或data[].url，以实际响应为准'],
-    ['quality', 'string', '基础示例省略', '不用GPT Image的xhigh/max，也不靠quality选择分辨率'],
-    ['background / mask', '扩展字段', '基础示例不传', '当前公开接入不承诺透明背景或局部遮罩能力；替换背景写入prompt']
-  ]),
-  heading('Seedream比例与具体尺寸'),
-  paragraph('支持1K和2K，下表列出8种常用比例的size。不要使用4K尺寸，或直接复制香蕉的5504x3072等尺寸。'),
-  table(['比例', '1K：size', '2K：size'], IMAGE2_SIZE_ROWS.map(([ratio, small, medium]) => [ratio, small, medium])),
-  note('最多10张参考图，size使用英文x分隔。21:9会作像素对齐，输出以返回图片实际宽高为准。')
-];

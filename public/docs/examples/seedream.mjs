@@ -8,6 +8,11 @@ const ORIGIN = 'https://api.zzlye.xyz';
 const key = process.env.WENYUN_API_KEY;
 if (!key) throw new Error('请设置 WENYUN_API_KEY');
 const headers = { Authorization: 'Bearer ' + key };
+// 限定页面中的完整型号，默认使用5.5的2K方图。
+const model = process.env.WENYUN_IMAGE_MODEL || 'seedream-5.5';
+if (!['seedream-5.5', 'seedream-5.5-nsfw', 'seedream-5-pro'].includes(model)) {
+  throw new Error('请填写本页列出的Seedream完整型号');
+}
 
 // 只向本站地址发送 Key，不把鉴权头转发给第三方结果地址。
 function ownUrl(path) {
@@ -41,7 +46,7 @@ if (process.argv[2]) {
   const response = await fetch(ORIGIN + '/v1/images/generations', {
     method: 'POST',
     headers: { ...headers, 'Content-Type': 'application/json', Prefer: 'respond-async' },
-    body: JSON.stringify({ model: 'seedream-5-pro', prompt: '浅色背景上的一杯橘子汽水', size: '2048x2048', response_format: 'b64_json', n: 1 }),
+    body: JSON.stringify({ model, prompt: '浅色背景上的一杯橘子汽水', size: '2048x2048', response_format: 'b64_json', n: 1 }),
     redirect: 'error',
     signal: AbortSignal.timeout(120000)
   });
@@ -85,7 +90,7 @@ while (Date.now() < deadline) {
     throw new Error('未识别的任务状态：' + task.status);
   }
 }
-if (task?.status !== 'succeeded') throw new Error('等待已结束，可运行 node generate.mjs task.json 恢复查询');
+if (task?.status !== 'succeeded') throw new Error('等待已结束，可运行 node seedream.mjs task.json 恢复查询');
 if (task.result_expired) throw new Error('结果文件已过期');
 await writeFile('result.json', JSON.stringify(task.result ?? task, null, 2));
 const files = task.media ?? [];

@@ -13,7 +13,7 @@ test("图片与视频文档页面完整且编号唯一", () => {
 });
 
 test("公开模型包含最新香蕉型号且移除下架名称", () => {
-  assert.equal(mediaModels.length, 38);
+  assert.equal(mediaModels.length, 40);
   for (const name of ["gpt-image-2.5-flare-满血", "sd2.0-720p", "nano-banana-pro", "nano-banana-2.1", "nano-banana-3", "seedream-5-pro", "wan-3.0", "wan3.0-nsfw", "taco-2.0-replace"]) {
     assert.ok(mediaModels.some((model) => model.name === name), name);
   }
@@ -158,20 +158,6 @@ test('香蕉型号、14种比例和512专属档位不套用GPT像素限制',asyn
   assert.ok(pageMarkdown(page).includes('SVG_LAYERING'));
 });
 
-test('Seedream提供具体1K/2K尺寸且未混入4K、背景或遮罩控制',()=>{
-  const page=pages.find(p=>p.id==='seedream');
-  const table=page.blocks.find(b=>b.type==='table'&&b.headers[0]==='比例');
-  assert.equal(table.rows.length,8);
-  assert.equal(table.headers.length,3);
-  for(const block of page.blocks.filter(b=>b.lang==='bash')){
-    for(const [,text] of block.value.matchAll(/--data\s+'([\s\S]*?)'/g)){
-      const body=JSON.parse(text);
-      assert.equal(body.model,'seedream-5-pro');
-      assert.ok(table.rows.some(row=>row.includes(body.size)));
-      assert.ok(!('background' in body)&&!('mask' in body));
-    }
-  }
-});
 
 test("文档不包含旧域名、私有地址或凭据", () => {
   const text = pages.map(pageMarkdown).join("\n");

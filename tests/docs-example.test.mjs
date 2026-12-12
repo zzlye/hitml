@@ -136,7 +136,27 @@ test('香蕉错误型号在发送请求前停止',()=>{
   assert.equal(result.calls.length,0);
 });
 
-for (const [pageId, model] of [['image2','gpt-image-2.6-flare'],['image-1k','gpt-image-2.6-flare'],['image-adobe','gpt-image-2.6-flare'],['image-az','AZ-gpt-image-2.6-flare'],['image-official','官-gpt-image-2.6-flare'],['seedream','seedream-5-pro']]) {
+test('Seedream三个型号可提交、退避查询和下载，恢复不重复生成',()=>{
+  for(const model of ['seedream-5.5','seedream-5.5-nsfw','seedream-5-pro']) {
+    const result=execute('seedream','retry',false,0,model);
+    assert.equal(result.status,0,result.output);
+    assert.equal(result.file,'mock-media');
+    const posts=result.calls.filter(call=>call.method==='POST');
+    assert.equal(posts.length,1);
+    const body=JSON.parse(posts[0].body);
+    assert.equal(body.model,model);
+    assert.equal(body.size,'2048x2048');
+    assert.equal(body.n,1);
+  }
+  const resumed=execute('seedream','success',true);
+  assert.equal(resumed.status,0,resumed.output);
+  assert.equal(resumed.calls.filter(call=>call.method==='POST').length,0);
+  const invalid=execute('seedream','success',false,0,'seedream-4.0');
+  assert.equal(invalid.status,1);
+  assert.equal(invalid.calls.length,0);
+});
+
+for (const [pageId, model] of [['image2','gpt-image-2.6-flare'],['image-1k','gpt-image-2.6-flare'],['image-adobe','gpt-image-2.6-flare'],['image-az','AZ-gpt-image-2.6-flare'],['image-official','官-gpt-image-2.6-flare'],['seedream','seedream-5.5']]) {
   test(pageId + '示例按页面模型完成生成与保存', () => {
     const result=execute(pageId,'success');
     assert.equal(result.status,0,result.output);
