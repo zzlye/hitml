@@ -5,6 +5,7 @@ import { MIDJOURNEY_PAGES } from "./midjourney-details.js?v=20261106-mj-url";
 import { MINIMAX_H3_PAGE } from "./minimax-h3-details.js?v=20261110-minimax-h3";
 import { BANANA_EXAMPLE } from "./banana-example.js?v=20261211-taco-page";
 import { TACO_VIDEO_MODEL, TACO_VIDEO_PAGE } from "./taco-video-details.js?v=20261211-taco-page";
+import { HAPPY_WAN_MODELS, HAPPY_WAN_PAGE } from "./happywan-details.js?v=20261212-happywan";
 
 export const API_ORIGIN = "https://api.zzlye.xyz";
 const legacyMediaModels = [
@@ -2875,6 +2876,7 @@ const modelPages = legacyPages.map((page) => {
 const imageTemplate = legacyPages.find(page => page.id === 'image2');
 export const pages = [
   ...modelPages,
+  HAPPY_WAN_PAGE,
   TACO_VIDEO_PAGE,
   MINIMAX_H3_PAGE,
   ...IMAGE_GROUPS.filter(group => group.id !== 'image2').map(group => createImageGroupPage(group, imageTemplate))
@@ -2883,12 +2885,13 @@ export const pages = [
 // 按生图和视频归类，保留各模型的独立文档路由。
 export const navigation = [
   { id: 'image-models', label: '生图', pages: ['image-1k', 'banana', 'image-az', 'image-adobe', 'image-official', 'image2', 'seedream', 'mj-v8.2'] },
-  { id: 'video-models', label: '视频', pages: ['video', 'taco-2.0-replace', 'sd-video', 'minimax-h3'] }
+  { id: 'video-models', label: '视频', pages: ['video', 'happywan', 'taco-2.0-replace', 'sd-video', 'minimax-h3'] }
 ];
 
 // 同名型号可属于多个文档，公开型号注册表使用完整名称去重。
 export const mediaModels = [
   ...legacyMediaModels.filter(model => model.page !== 'image2'),
+  ...HAPPY_WAN_MODELS,
   { name: 'minimax-h3-768p', page: 'minimax-h3', kind: '视频', protocol: 'Videos' },
   ...IMAGE_GROUPS.flatMap(group => group.models.map(name => ({ name, page: group.id, kind: '图片', protocol: 'Images' })))
 ].filter((model, index, models) => models.findIndex(item => item.name === model.name) === index);

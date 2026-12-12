@@ -58,7 +58,7 @@ function execute(pageId, scenario, resume = false, exampleIndex = 0, model = '',
     if (resume) writeFileSync(join(dir, 'saved.json'), JSON.stringify({task_id:'async_test',poll_url:'/v1/tasks/async_test'}));
     const child = spawnSync(process.execPath, ['--import', pathToFileURL(join(dir,'mock.mjs')).href, join(dir,'generate.mjs'), ...(resume ? ['saved.json'] : [])], {
       cwd: dir, encoding: 'utf8', timeout: 8000,
-      env: { ...process.env, WENYUN_API_KEY: 'test-key', DOCS_SCENARIO: scenario, WENYUN_IMAGE_MODEL: model, WENYUN_VIDEO_MODEL: pageId==='video'?model:'', WENYUN_VIDEO_RESOLUTION: resolution, WENYUN_SD_MODEL:pageId==='sd-video'?model:'' }
+      env: { ...process.env, WENYUN_API_KEY: 'test-key', DOCS_SCENARIO: scenario, WENYUN_IMAGE_MODEL: model, WENYUN_VIDEO_MODEL: ['video','happywan'].includes(pageId)?model:'', WENYUN_VIDEO_RESOLUTION: resolution, WENYUN_SD_MODEL:pageId==='sd-video'?model:'' }
     });
     assert.ok(!child.error, child.error?.message);
     assert.ok(existsSync(join(dir,'calls.json')), child.stderr);
@@ -160,6 +160,28 @@ test('Wan网关示例使用视频创建入口且仅提交一次',()=>{
   const resumed=execute('video','success',true,1);
   assert.equal(resumed.status,0,resumed.output);
   assert.equal(resumed.calls.filter(call=>call.method==='POST').length,0);
+});
+
+test('HappyWan两种档位完成提交、查询、下载和恢复，错误档位在提交前终止',()=>{
+  for (const model of ['happywan-720p','happywan-1080p']) {
+    const result=execute('happywan','retry',false,0,model);
+    assert.equal(result.status,0,result.output);
+    assert.equal(result.file,'mock-media');
+    const posts=result.calls.filter(call=>call.method==='POST');
+    assert.equal(posts.length,1);
+    const body=JSON.parse(posts[0].body);
+    assert.equal(body.model,model);
+    assert.equal(body.duration,4);
+    assert.equal(body.resolution,model.split('-').at(-1));
+  }
+  const resumed=execute('happywan','success',true);
+  assert.equal(resumed.status,0,resumed.output);
+  assert.equal(resumed.calls.filter(call=>call.method==='POST').length,0);
+  for(const [model,resolution] of [['happywan-720p','1080p'],['happywan-1080p','720p'],['happywan-480p','480p']]) {
+    const result=execute('happywan','success',false,0,model,resolution);
+    assert.equal(result.status,1,result.output);
+    assert.equal(result.calls.length,0);
+  }
 });
 
 // 网关示例同样覆盖所有公开型号，不能只改页面表格。
